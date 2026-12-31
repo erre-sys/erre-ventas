@@ -5,15 +5,15 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.2.0</version>
+		<version>4.2.1</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>ec.com.erre</groupId>
-	<artifactId>erre-template-micro</artifactId>
+	<artifactId>erre-ventas</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>template-micro</name>
-	<description>Microservicio template-micro de erre</description>
-	<url>https://github.com/erre-sys/erre-template-micro</url>
+	<name>ventas</name>
+	<description>Microservicio ventas de erre</description>
+	<url>https://github.com/erre-sys/erre-ventas</url>
 	<licenses>
 		<license>
 			<name>GNU Affero General Public License v3.0</name>
@@ -23,12 +23,12 @@
 	<properties>
 		<java.version>25</java.version>
 		<archunit.version>1.5.1</archunit.version>
-		<springdoc.version>3.2.1</springdoc.version>
+		<springdoc.version>3.3.1</springdoc.version>
 		<json-schema-validator.version>3.0.9</json-schema-validator.version>
 		<spotless.version>3.12.0</spotless.version>
 		<jacoco.version>0.8.16</jacoco.version>
 		<sonar.organization>erre-sys</sonar.organization>
-		<sonar.projectKey>erre-sys_erre-template-micro</sonar.projectKey>
+		<sonar.projectKey>erre-sys_erre-ventas</sonar.projectKey>
 		<sonar.host.url>https://sonarcloud.io</sonar.host.url>
 	</properties>
 	<dependencies>
