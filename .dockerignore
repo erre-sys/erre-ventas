@@ -1,0 +1,9 @@
+# De target/ solo entra el .jar que compiló el CI
+target/*
+!target/*.jar
+.git/
+.github/
+.idea/
+.vscode/
+*.md
+.env
