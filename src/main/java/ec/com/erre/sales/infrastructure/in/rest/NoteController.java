@@ -18,9 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 /**
- * Notes, the example of the template: {@code /notes}, public as {@code
- * /api/v1/ventas/notes} (the Ingress strips the prefix). Each operation checks its
- * permission.
+ * Notes, the example of the template: {@code /notes}, public as {@code /api/v1/ventas/notes} (the
+ * Ingress strips the prefix). Each operation checks its permission.
  */
 @RestController
 @RequestMapping("/notes")
