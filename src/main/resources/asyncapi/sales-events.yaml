@@ -1,0 +1,122 @@
+asyncapi: 3.0.0
+info:
+  title: erre sales events
+  version: 1.0.0
+  description: |
+    Events that erre-ventas publishes and the ones it listens to (ADR 0031).
+
+    - Every event travels in the same envelope (`Envelope`): its `id` is what the receiver uses to
+      apply it only once; its `type` is also the routing key on the exchange `erre.eventos`.
+    - Each event carries the whole new state, so a receiver never has to call back.
+    - Amounts and quantities as text (`"2.350000"`), dates in UTC.
+    - A breaking change of a `data` publishes a new `version`, for a while together with the old one.
+
+defaultContentType: application/json
+
+servers:
+  rabbitmq:
+    host: rabbitmq.erre-dev.svc:5672
+    protocol: amqp
+    description: The RabbitMQ of the business, vhost `erre`
+
+channels:
+  eventos:
+    address: erre.eventos
+    description: The topic exchange of the business; the routing key is the type of the event.
+    messages:
+      orderDelivered:
+        $ref: '#/components/messages/OrderDelivered'
+      dishChanged:
+        $ref: '#/components/messages/DishChanged'
+
+operations:
+  publishOrderDelivered:
+    action: send
+    channel: { $ref: '#/channels/eventos' }
+    summary: |
+      An order was delivered. What it used is taken out of inventory: the portions of a BATCH
+      dish, the ingredients of a TO_ORDER one and of the extras with a recipe.
+    messages: [{ $ref: '#/channels/eventos/messages/orderDelivered' }]
+  receiveDishChanged:
+    action: receive
+    channel: { $ref: '#/channels/eventos' }
+    summary: The copy of the dishes of erre-catalogo, the menu of the counter (queue `ventas`)
+    messages: [{ $ref: '#/channels/eventos/messages/dishChanged' }]
+
+components:
+  messages:
+    OrderDelivered:
+      name: sales.order.delivered
+      payload: { $ref: '#/components/schemas/OrderDeliveredEvent' }
+    DishChanged:
+      name: catalog.dish.changed
+      description: Contract of erre-catalogo (`asyncapi/catalog-events.yaml`).
+
+  schemas:
+    Envelope:
+      type: object
+      additionalProperties: false
+      required: [id, type, version, occurredAt, business, data]
+      properties:
+        id: { type: string, format: uuid }
+        type:
+          type: string
+          pattern: '^[a-z]+(-[a-z]+)*(\.[a-z]+(-[a-z]+)*){2}$'
+        version: { type: integer, minimum: 1 }
+        occurredAt: { type: string, format: date-time }
+        business: { type: string }
+        data: { type: object }
+
+    Amount:
+      type: string
+      pattern: '^[0-9]+(\.[0-9]+)?$'
+
+    OrderDeliveredEvent:
+      allOf:
+        - $ref: '#/components/schemas/Envelope'
+        - properties:
+            type: { const: sales.order.delivered }
+            version: { const: 1 }
+            data: { $ref: '#/components/schemas/OrderDelivered' }
+    OrderDelivered:
+      type: object
+      additionalProperties: false
+      required: [orderId, number, lines]
+      properties:
+        orderId: { type: string, format: uuid }
+        number: { type: integer, minimum: 1 }
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [dishId, recipeId, mode, producedItemId, portion, quantity, extras]
+            properties:
+              dishId: { type: string, format: uuid }
+              recipeId: { type: string, format: uuid }
+              mode: { enum: [BATCH, TO_ORDER] }
+              producedItemId:
+                type: [string, 'null']
+                format: uuid
+                description: For BATCH, the item whose portions are taken out
+              portion:
+                type: object
+                additionalProperties: false
+                required: [quantity, unit]
+                properties:
+                  quantity: { $ref: '#/components/schemas/Amount' }
+                  unit: { type: string, description: 'The base unit: g, ml or unit' }
+              quantity: { type: integer, minimum: 1, description: Portions sold }
+              extras:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required: [extraId, recipeId]
+                  properties:
+                    extraId: { type: string, format: uuid }
+                    recipeId:
+                      type: [string, 'null']
+                      format: uuid
+                      description: With a recipe, one portion of it per portion sold

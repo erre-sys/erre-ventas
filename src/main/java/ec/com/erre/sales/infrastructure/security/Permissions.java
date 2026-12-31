@@ -9,14 +9,39 @@ import java.util.Set;
  */
 public final class Permissions {
 
-    public static final String NOTES_READ = "notes:read";
-    public static final String NOTES_CREATE = "notes:create";
+    /** See the menu, the orders and the customers with what they owe. */
+    public static final String SALES_READ = "sales:read";
+
+    /** Take orders and change them while open. */
+    public static final String ORDERS_TAKE = "orders:take";
+
+    /** Add and change customers. */
+    public static final String CUSTOMERS_EDIT = "customers:edit";
+
+    /** Record payments: the money of the counter. */
+    public static final String PAYMENTS_REGISTER = "payments:register";
+
+    /** Deliver an order; with something left to pay, it becomes a fiado. */
+    public static final String ORDERS_DELIVER = "orders:deliver";
+
+    /** Cancel an open order. */
+    public static final String ORDERS_CANCEL = "orders:cancel";
+
+    /** The seller takes orders; the cashier also handles the money (ADMIN, the same). */
+    private static final Set<String> CASHIER =
+            Set.of(
+                    SALES_READ,
+                    ORDERS_TAKE,
+                    CUSTOMERS_EDIT,
+                    PAYMENTS_REGISTER,
+                    ORDERS_DELIVER,
+                    ORDERS_CANCEL);
 
     private static final Map<String, Set<String>> BY_ROLE =
             Map.of(
-                    "ADMIN", Set.of(NOTES_READ, NOTES_CREATE),
-                    "CAJERO", Set.of(NOTES_READ),
-                    "VENDEDOR", Set.of(NOTES_READ));
+                    "ADMIN", CASHIER,
+                    "CAJERO", CASHIER,
+                    "VENDEDOR", Set.of(SALES_READ, ORDERS_TAKE, CUSTOMERS_EDIT));
 
     private Permissions() {}
 

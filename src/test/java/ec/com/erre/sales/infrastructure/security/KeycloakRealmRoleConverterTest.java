@@ -1,7 +1,11 @@
 package ec.com.erre.sales.infrastructure.security;
 
-import static ec.com.erre.sales.infrastructure.security.Permissions.NOTES_CREATE;
-import static ec.com.erre.sales.infrastructure.security.Permissions.NOTES_READ;
+import static ec.com.erre.sales.infrastructure.security.Permissions.CUSTOMERS_EDIT;
+import static ec.com.erre.sales.infrastructure.security.Permissions.ORDERS_CANCEL;
+import static ec.com.erre.sales.infrastructure.security.Permissions.ORDERS_DELIVER;
+import static ec.com.erre.sales.infrastructure.security.Permissions.ORDERS_TAKE;
+import static ec.com.erre.sales.infrastructure.security.Permissions.PAYMENTS_REGISTER;
+import static ec.com.erre.sales.infrastructure.security.Permissions.SALES_READ;
 import static java.util.stream.Collectors.toSet;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -35,23 +39,31 @@ class KeycloakRealmRoleConverterTest {
     }
 
     @Test
-    void adminGetsEveryPermission() {
-        assertThat(authorities(tokenWithRoles("ADMIN")))
-                .containsExactlyInAnyOrder("ROLE_ADMIN", NOTES_READ, NOTES_CREATE);
+    void theAdminAndTheCashierHandleTheMoney() {
+        for (var role : List.of("ADMIN", "CAJERO")) {
+            assertThat(authorities(tokenWithRoles(role)))
+                    .containsExactlyInAnyOrder(
+                            "ROLE_" + role,
+                            SALES_READ,
+                            ORDERS_TAKE,
+                            CUSTOMERS_EDIT,
+                            PAYMENTS_REGISTER,
+                            ORDERS_DELIVER,
+                            ORDERS_CANCEL);
+        }
     }
 
     @Test
-    void cashierAndSellerCanOnlyRead() {
-        assertThat(authorities(tokenWithRoles("CAJERO")))
-                .containsExactlyInAnyOrder("ROLE_CAJERO", NOTES_READ);
+    void theSellerTakesOrdersButDoesNotHandleTheMoney() {
         assertThat(authorities(tokenWithRoles("VENDEDOR")))
-                .containsExactlyInAnyOrder("ROLE_VENDEDOR", NOTES_READ);
+                .containsExactlyInAnyOrder(
+                        "ROLE_VENDEDOR", SALES_READ, ORDERS_TAKE, CUSTOMERS_EDIT);
     }
 
     @Test
     void permissionsOfSeveralRolesAreCombined() {
-        assertThat(authorities(tokenWithRoles("CAJERO", "ADMIN")))
-                .containsExactlyInAnyOrder("ROLE_CAJERO", "ROLE_ADMIN", NOTES_READ, NOTES_CREATE);
+        assertThat(authorities(tokenWithRoles("VENDEDOR", "CAJERO")))
+                .contains("ROLE_VENDEDOR", "ROLE_CAJERO", PAYMENTS_REGISTER, ORDERS_TAKE);
     }
 
     @Test

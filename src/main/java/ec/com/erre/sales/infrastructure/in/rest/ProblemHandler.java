@@ -1,6 +1,10 @@
 package ec.com.erre.sales.infrastructure.in.rest;
 
-import ec.com.erre.sales.domain.NoteNotFoundException;
+import ec.com.erre.sales.application.CreditWithoutCustomerException;
+import ec.com.erre.sales.application.InvalidFieldException;
+import ec.com.erre.sales.domain.CustomerNotFoundException;
+import ec.com.erre.sales.domain.OrderNotFoundException;
+import ec.com.erre.sales.domain.OrderNotOpenException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.util.ArrayList;
@@ -48,9 +52,42 @@ class ProblemHandler extends ResponseEntityExceptionHandler {
         this.messages = messages;
     }
 
-    @ExceptionHandler(NoteNotFoundException.class)
-    ResponseEntity<Object> noteNotFound(NoteNotFoundException ex, WebRequest request) {
-        return problem(HttpStatus.NOT_FOUND, ErrorCode.NOTE_NOT_FOUND, request);
+    @ExceptionHandler(OrderNotFoundException.class)
+    ResponseEntity<Object> orderNotFound(OrderNotFoundException ex, WebRequest request) {
+        return problem(HttpStatus.NOT_FOUND, ErrorCode.ORDER_NOT_FOUND, request);
+    }
+
+    @ExceptionHandler(OrderNotOpenException.class)
+    ResponseEntity<Object> orderNotOpen(OrderNotOpenException ex, WebRequest request) {
+        return problem(HttpStatus.CONFLICT, ErrorCode.ORDER_NOT_OPEN, request);
+    }
+
+    @ExceptionHandler(CustomerNotFoundException.class)
+    ResponseEntity<Object> customerNotFound(CustomerNotFoundException ex, WebRequest request) {
+        return problem(HttpStatus.NOT_FOUND, ErrorCode.CUSTOMER_NOT_FOUND, request);
+    }
+
+    /** A fiado needs a customer: the field to fill is the customer of the order. */
+    @ExceptionHandler(CreditWithoutCustomerException.class)
+    ResponseEntity<Object> creditWithoutCustomer(
+            CreditWithoutCustomerException ex, WebRequest request) {
+        var response = problem(HttpStatus.BAD_REQUEST, ErrorCode.CREDIT_WITHOUT_CUSTOMER, request);
+        if (response.getBody() instanceof ProblemDetail problem) {
+            problem.setProperty(
+                    "errors", List.of(new FieldMessage("customerId", text("credit.customer"))));
+        }
+        return response;
+    }
+
+    /** A field valid on its own but not with the rest, such as a dish that is not available. */
+    @ExceptionHandler(InvalidFieldException.class)
+    ResponseEntity<Object> invalidField(InvalidFieldException ex, WebRequest request) {
+        var response = problem(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED, request);
+        if (response.getBody() instanceof ProblemDetail problem) {
+            problem.setProperty(
+                    "errors", List.of(new FieldMessage(ex.field(), text(ex.messageKey()))));
+        }
+        return response;
     }
 
     /** The token is valid but lacks the permission of the operation ({@code @PreAuthorize}). */

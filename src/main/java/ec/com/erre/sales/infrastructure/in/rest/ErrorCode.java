@@ -7,7 +7,10 @@ package ec.com.erre.sales.infrastructure.in.rest;
  */
 enum ErrorCode {
     VALIDATION_FAILED,
-    NOTE_NOT_FOUND,
+    CREDIT_WITHOUT_CUSTOMER,
+    ORDER_NOT_FOUND,
+    ORDER_NOT_OPEN,
+    CUSTOMER_NOT_FOUND,
     FORBIDDEN,
     UNSUPPORTED_MEDIA_TYPE
 }

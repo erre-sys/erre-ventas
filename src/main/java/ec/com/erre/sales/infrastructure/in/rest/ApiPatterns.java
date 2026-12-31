@@ -11,5 +11,8 @@ final class ApiPatterns {
     /** Something other than spaces. */
     static final String NOT_BLANK = ".*\\S.*";
 
+    /** {@code MoneyInput}: dollars with up to two decimals; more than 0 is checked on its own. */
+    static final String MONEY = "\\d{1,5}(\\.\\d{1,2})?";
+
     private ApiPatterns() {}
 }
