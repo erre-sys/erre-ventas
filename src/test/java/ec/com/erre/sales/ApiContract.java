@@ -10,8 +10,8 @@ import java.nio.charset.StandardCharsets;
 import org.springframework.test.web.servlet.ResultMatcher;
 
 /**
- * Checks that a response body matches its schema in the contract ({@code
- * openapi/sales-api.yaml}), so the code and the contract cannot drift apart unnoticed.
+ * Checks that a response body matches its schema in the contract ({@code openapi/sales-api.yaml}),
+ * so the code and the contract cannot drift apart unnoticed.
  */
 final class ApiContract {
 
