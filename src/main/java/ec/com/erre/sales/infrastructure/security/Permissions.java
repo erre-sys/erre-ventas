@@ -27,6 +27,9 @@ public final class Permissions {
     /** Cancel an open order. */
     public static final String ORDERS_CANCEL = "orders:cancel";
 
+    /** See what a day sold, collected and gave on credit: the money of the counter. */
+    public static final String SALES_SUMMARY = "sales:summary";
+
     /** The seller takes orders; the cashier also handles the money (ADMIN, the same). */
     private static final Set<String> CASHIER =
             Set.of(
@@ -35,7 +38,8 @@ public final class Permissions {
                     CUSTOMERS_EDIT,
                     PAYMENTS_REGISTER,
                     ORDERS_DELIVER,
-                    ORDERS_CANCEL);
+                    ORDERS_CANCEL,
+                    SALES_SUMMARY);
 
     private static final Map<String, Set<String>> BY_ROLE =
             Map.of(

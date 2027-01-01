@@ -6,6 +6,7 @@ import static ec.com.erre.sales.infrastructure.security.Permissions.ORDERS_DELIV
 import static ec.com.erre.sales.infrastructure.security.Permissions.ORDERS_TAKE;
 import static ec.com.erre.sales.infrastructure.security.Permissions.PAYMENTS_REGISTER;
 import static ec.com.erre.sales.infrastructure.security.Permissions.SALES_READ;
+import static ec.com.erre.sales.infrastructure.security.Permissions.SALES_SUMMARY;
 import static java.util.stream.Collectors.toSet;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -49,7 +50,8 @@ class KeycloakRealmRoleConverterTest {
                             CUSTOMERS_EDIT,
                             PAYMENTS_REGISTER,
                             ORDERS_DELIVER,
-                            ORDERS_CANCEL);
+                            ORDERS_CANCEL,
+                            SALES_SUMMARY);
         }
     }
 

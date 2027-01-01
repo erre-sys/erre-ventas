@@ -1,6 +1,7 @@
 package ec.com.erre.sales.infrastructure.in.rest;
 
 import ec.com.erre.sales.application.OrderView;
+import ec.com.erre.sales.domain.DaySummary;
 import ec.com.erre.sales.domain.Decimals;
 import ec.com.erre.sales.domain.DishMode;
 import ec.com.erre.sales.domain.MenuDish;
@@ -8,6 +9,8 @@ import ec.com.erre.sales.domain.OrderStatus;
 import ec.com.erre.sales.domain.PaymentMethod;
 import ec.com.erre.sales.domain.port.CustomerBalance;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,6 +18,37 @@ import java.util.UUID;
 final class SalesResponses {
 
     private SalesResponses() {}
+
+    record CollectedResponse(PaymentMethod method, String amount, int payments) {}
+
+    record DaySummaryResponse(
+            LocalDate date,
+            String sold,
+            int orders,
+            String averageTicket,
+            String collected,
+            List<CollectedResponse> byMethod,
+            String credit) {
+
+        static DaySummaryResponse from(DaySummary summary) {
+            return new DaySummaryResponse(
+                    summary.date(),
+                    Decimals.money(summary.sold()),
+                    summary.orders(),
+                    Decimals.money(summary.averageTicket()),
+                    Decimals.money(summary.collectedTotal()),
+                    Arrays.stream(PaymentMethod.values())
+                            .map(method -> {
+                                var collected = summary.collected().get(method);
+                                return new CollectedResponse(
+                                        method,
+                                        Decimals.money(collected.amount()),
+                                        collected.payments());
+                            })
+                            .toList(),
+                    Decimals.money(summary.credit()));
+        }
+    }
 
     record MenuExtraResponse(UUID id, String name, String price) {}
 
